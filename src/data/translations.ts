@@ -120,6 +120,10 @@ export const translations = {
     academicProject: "Projet académique",
     status: "État & transparence",
     cvTitle: "Le CV sera bientôt disponible.",
+    cvChooseTitle: "Mon CV, dans votre langue",
+    cvChooseBody: "Choisissez la version à télécharger au format PDF.",
+    cvFrench: "CV en français",
+    cvEnglish: "CV en anglais",
     cvBody:
       "Le document officiel n’a pas encore été ajouté à ce portfolio. Pour recevoir le CV de Mehdi, contactez-le directement par email.",
     cvEmail: "Demander le CV",
@@ -239,6 +243,10 @@ export const translations = {
     academicProject: "Academic project",
     status: "Status & transparency",
     cvTitle: "The CV is coming soon.",
+    cvChooseTitle: "My CV, in your language",
+    cvChooseBody: "Choose a version to download as a PDF.",
+    cvFrench: "CV in French",
+    cvEnglish: "CV in English",
     cvBody:
       "The official document has not yet been added to this portfolio. Contact Mehdi directly by email to request a copy.",
     cvEmail: "Request the CV",

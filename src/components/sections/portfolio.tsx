@@ -165,14 +165,7 @@ export default function Portfolio() {
     return () => document.removeEventListener("keydown", keyboard);
   }, [menu]);
   const openCV = () => {
-    if (config.cvPath && config.cvRevision === "current") {
-      const link = document.createElement("a");
-      link.href = config.cvPath;
-      link.download = "Mehdi-Chmiti-CV.pdf";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-    } else setCvOpen(true);
+    setCvOpen(true);
   };
   const selectedProjects = projects
     .filter(
@@ -993,27 +986,60 @@ export default function Portfolio() {
                 <span className="skill-icon">
                   <Download size={25} />
                 </span>
-                <h2 id="cv-title">
-                  {config.cvPath ? t.cvBeforeTitle : t.cvTitle}
-                </h2>
-                <p>{config.cvPath ? t.cvBeforeBody : t.cvBody}</p>
-                {config.cvPath && (
-                  <a
-                    className="button button-primary"
-                    href={config.cvPath}
-                    download="Mehdi-Chmiti-CV-avant-MIFA.pdf"
-                  >
-                    {t.cvBeforeDownload}
-                    <Download size={16} />
-                  </a>
+                {config.cvPath && config.cvRevision === "current" ? (
+                  <>
+                    <h2 id="cv-title">{t.cvChooseTitle}</h2>
+                    <p>{t.cvChooseBody}</p>
+                    <div className="cv-downloads">
+                      {(
+                        [locale, locale === "fr" ? "en" : "fr"] as Locale[]
+                      ).map((language) => (
+                        <a
+                          key={language}
+                          className={`button ${language === locale ? "button-primary" : "button-secondary"}`}
+                          href={
+                            language === "fr"
+                              ? config.cvPath!
+                              : config.cvEnglishPath
+                          }
+                          hrefLang={language}
+                          download={
+                            language === "fr"
+                              ? "Mehdi-Chmiti-CV.pdf"
+                              : "Mehdi-Chmiti-CV-EN.pdf"
+                          }
+                        >
+                          {language === "fr" ? t.cvFrench : t.cvEnglish}
+                          <Download size={16} />
+                        </a>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <h2 id="cv-title">
+                      {config.cvPath ? t.cvBeforeTitle : t.cvTitle}
+                    </h2>
+                    <p>{config.cvPath ? t.cvBeforeBody : t.cvBody}</p>
+                    {config.cvPath && (
+                      <a
+                        className="button button-primary"
+                        href={config.cvPath}
+                        download="Mehdi-Chmiti-CV-avant-MIFA.pdf"
+                      >
+                        {t.cvBeforeDownload}
+                        <Download size={16} />
+                      </a>
+                    )}
+                    <a
+                      className={`button ${config.cvPath ? "button-secondary" : "button-primary"}`}
+                      href={`mailto:${profile.email}?subject=${encodeURIComponent(locale === "fr" ? "Demande de CV — Mehdi Chmiti" : "CV request — Mehdi Chmiti")}`}
+                    >
+                      {config.cvPath ? t.cvLatestRequest : t.cvEmail}
+                      <Mail size={16} />
+                    </a>
+                  </>
                 )}
-                <a
-                  className={`button ${config.cvPath ? "button-secondary" : "button-primary"}`}
-                  href={`mailto:${profile.email}?subject=${encodeURIComponent(locale === "fr" ? "Demande de CV — Mehdi Chmiti" : "CV request — Mehdi Chmiti")}`}
-                >
-                  {config.cvPath ? t.cvLatestRequest : t.cvEmail}
-                  <Mail size={16} />
-                </a>
               </div>
             </Modal>
           )}

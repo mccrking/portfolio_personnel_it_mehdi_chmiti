@@ -18,6 +18,11 @@ export async function GET() {
     const data: unknown = await response.json();
     if (!Array.isArray(data)) return NextResponse.json({ repos: [] });
     const curated = new Set([
+      "flight-delay-analytics",
+      "AccessiVoice",
+      "projetpfa_5AIDO",
+      "image-denoising-streamlit",
+      "AgenticAI-MCPproject",
       "media360_project",
       "FraudGuard",
       "RecoMate",

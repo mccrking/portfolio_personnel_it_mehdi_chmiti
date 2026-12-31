@@ -1,4 +1,16 @@
-# Portfolio validation — 13 October 2026
+# Portfolio validation — 31 December 2026
+
+The December update adds five bilingual case studies: Flight Delay Analytics, AccessiVoice, Ressenti (team PFA, with Mehdi's AI contribution identified), Image Denoising and Agentic AI & MCP. The full directory contains 18 projects, with eight in the initial selection and a Computer Vision filter for classical image processing.
+
+All CV buttons now open a keyboard-accessible French/English PDF selector, ordered by the current site language. Both versions are available regardless of locale. The English PDF is a translation of the existing French CV, not an update adding the five portfolio projects. Its selectable text, single-page layout, portrait and four clickable links were verified. The French PDF is unchanged. Regenerate the English PDF with `python scripts/prepare-english-cv.py` (ReportLab, PyMuPDF and Windows Arial fonts).
+
+Validation for this update includes the production build and its TypeScript check, ESLint, seven Playwright tests, both CV downloads with real PDF bytes, all five new case studies and repository links in both languages, the new category filter, mobile CV selection at 360px, focus restoration, and automated WCAG AA checks. Screenshots include `projects-updated.png`, `cv-selector-fr.png`, `cv-selector-en.png` and `cv-selector-mobile.png`. The English PDF and CV selectors were also visually inspected.
+
+Next.js and eslint-config-next were patched from 16.4.0 to 16.4.6 after the build flagged a known vulnerability. Compatible semver patches were applied. `npm audit --omit=dev` reports zero production dependency vulnerabilities for the updated lockfile. Lighthouse was not rerun; the figures below are historical measurements.
+
+The portfolio is deployed from the GitHub `master` branch to https://portfolio-personnel-it-mehdi-chmiti.vercel.app. The existing Google Search Console verification file is retained.
+
+## Historical record — 13 October 2026
 
 Validated locally against the Next.js production build, using Node 24.16.0 on Windows, Playwright Chromium 156, Axe and Lighthouse 13.5.0.
 

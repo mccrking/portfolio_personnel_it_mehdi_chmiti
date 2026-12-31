@@ -1526,12 +1526,14 @@ details ul {
   letter-spacing: 0.1em;
   color: #98a7c3;
 }
-.art-pipeline {
+.art-pipeline,
+.art-flight {
   background:
     radial-gradient(ellipse at 50% 60%, #22524740, transparent 80%), #101c21;
   color: #8de2c5;
 }
-.art-signal {
+.art-signal,
+.art-voice {
   background:
     radial-gradient(ellipse at 50% 50%, #61508b28, transparent 80%), #181626;
   color: #c3aff5;
@@ -2312,6 +2314,15 @@ details ul {
 }
 .cv-dialog .button {
   margin-top: 25px;
+}
+.cv-downloads {
+  display: grid;
+  gap: 12px;
+  margin-top: 25px;
+}
+.cv-downloads .button {
+  margin-top: 0;
+  justify-content: space-between;
 }
 @media (min-width: 1440px) {
   .hero-layout {

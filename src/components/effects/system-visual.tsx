@@ -1,5 +1,12 @@
 "use client";
-import { Database, Layers3, Sparkles, Braces, Cpu } from "lucide-react";
+import {
+  Database,
+  Layers3,
+  Sparkles,
+  Braces,
+  Cpu,
+  Image as ImageIcon,
+} from "lucide-react";
 import type { Locale } from "@/data/profile";
 
 export function SystemVisual({ locale }: { locale: Locale }) {
@@ -95,10 +102,11 @@ export function ProjectVisual({
       aria-hidden="true"
     >
       <div className="art-grid" />
-      {variant === "pipeline" ? (
+      {variant === "pipeline" || variant === "flight" ? (
         <div className="pipeline-art">
           <div className="pipeline-source">
-            RSS<span>↓</span>
+            {variant === "flight" ? "NYC" : "RSS"}
+            <span>↓</span>
             <i />
             <i />
             <i />
@@ -116,16 +124,18 @@ export function ProjectVisual({
             <span>03</span>GOLD
           </div>
         </div>
-      ) : variant === "signal" ? (
+      ) : variant === "signal" || variant === "voice" ? (
         <svg viewBox="0 0 600 220">
           <path className="signal-baseline" d="M40 120 H560" />
           <path
             className="signal-wave"
             d="M40 120 L105 120 L118 100 L134 142 L151 120 L215 120 L231 60 L250 175 L267 112 L286 120 L358 120 L374 88 L393 142 L411 120 L560 120"
           />
-          <circle cx="231" cy="60" r="13" className="signal-point" />
+          {variant === "signal" && (
+            <circle cx="231" cy="60" r="13" className="signal-point" />
+          )}
           <text x="255" y="55">
-            ANOMALY DETECTED
+            {variant === "voice" ? "VOICE → INTENT" : "ANOMALY DETECTED"}
           </text>
         </svg>
       ) : variant === "weather" ? (
@@ -192,17 +202,21 @@ export function ProjectVisual({
           {Array.from({ length: 24 }, (_, i) => (
             <span key={i} style={{ opacity: 0.15 + ((i * 7) % 10) / 14 }} />
           ))}
-          <Braces size={38} />
+          {variant === "image" ? <ImageIcon size={38} /> : <Braces size={38} />}
         </div>
       )}
       <span className="art-corner">
-        {variant === "pipeline"
+        {variant === "pipeline" || variant === "flight"
           ? "MEDALLION ARCHITECTURE"
-          : variant === "network"
-            ? "INTELLIGENT SYSTEMS"
-            : variant === "signal"
-              ? "CLASSIFICATION PIPELINE"
-              : "ENGINEERING EXPLORATION"}
+          : variant === "voice"
+            ? "ACCESSIBLE INTERACTION"
+            : variant === "image"
+              ? "IMAGE FILTERING"
+              : variant === "network"
+                ? "INTELLIGENT SYSTEMS"
+                : variant === "signal"
+                  ? "CLASSIFICATION PIPELINE"
+                  : "ENGINEERING EXPLORATION"}
       </span>
     </div>
   );

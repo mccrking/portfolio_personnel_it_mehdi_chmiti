@@ -19,14 +19,14 @@ test("French-first portfolio, filtering, complete directory and honest case stud
   await page
     .getByRole("button", { name: "Data Engineering", exact: true })
     .click();
-  await expect(page.locator(".project-card")).toHaveCount(2);
+  await expect(page.locator(".project-card")).toHaveCount(3);
   await page.getByRole("button", { name: "Tous", exact: true }).click();
   await page.getByRole("button", { name: /Voir tous les projets/ }).click();
-  await expect(page.locator(".project-card")).toHaveCount(13);
+  await expect(page.locator(".project-card")).toHaveCount(18);
   await page
     .getByRole("button", { name: "Développement", exact: true })
     .click();
-  await expect(page.locator(".project-card")).toHaveCount(5);
+  await expect(page.locator(".project-card")).toHaveCount(6);
   await page.getByRole("button", { name: "Tous", exact: true }).click();
   const trigger = page.getByRole("button", {
     name: "Explorer le projet",
@@ -41,13 +41,133 @@ test("French-first portfolio, filtering, complete directory and honest case stud
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(trigger).toBeFocused();
-  const downloadPromise = page.waitForEvent("download");
   await page.locator(".header-cv").click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "Mon CV, dans votre langue",
+  );
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("link", { name: "CV en français", exact: true }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe("Mehdi-Chmiti-CV.pdf");
   const downloadedPath = await download.path();
   expect(readFileSync(downloadedPath!).subarray(0, 5).toString()).toBe("%PDF-");
+  await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.locator(".header-cv")).toBeFocused();
+});
+
+test("new projects expose bilingual case studies and their matching repositories", async ({
+  page,
+}) => {
+  mkdirSync("artifacts", { recursive: true });
+  await page.locator("#projects").scrollIntoViewIfNeeded();
+  await page.screenshot({ path: "artifacts/projects-updated.png" });
+  const additions = [
+    ["Flight Delay Analytics", "flight-delay-analytics"],
+    ["AccessiVoice", "AccessiVoice"],
+    ["Ressenti — PFA", "projetpfa_5AIDO"],
+    ["Image Denoising", "image-denoising-streamlit"],
+    ["Agentic AI & MCP", "AgenticAI-MCPproject"],
+  ];
+  for (const locale of ["fr", "en"]) {
+    if (locale === "en")
+      await page.getByRole("button", { name: "Passer en anglais" }).click();
+    for (const [name, repository] of additions) {
+      await page
+        .locator(".project-card h3")
+        .getByRole("button", { name, exact: true })
+        .click();
+      const dialog = page.getByRole("dialog");
+      await expect(dialog.getByRole("heading", { level: 2 })).toHaveText(name);
+      await expect(dialog.locator(".detail-meta a")).toHaveAttribute(
+        "href",
+        `https://github.com/mccrking/${repository}`,
+      );
+      await expect(dialog).toContainText(
+        locale === "fr" ? "Évaluation & limites" : "Evaluation & limitations",
+      );
+      if (repository === "projetpfa_5AIDO")
+        await expect(dialog).toContainText(
+          locale === "fr" ? "Ma contribution" : "My contribution",
+        );
+      await page.keyboard.press("Escape");
+      await expect(dialog).toHaveCount(0);
+    }
+    await page
+      .getByRole("button", {
+        name: locale === "fr" ? "Vision artificielle" : "Computer Vision",
+        exact: true,
+      })
+      .click();
+    await expect(page.locator(".project-card")).toHaveCount(1);
+    await expect(page.locator(".project-card h3")).toHaveText(
+      "Image Denoising",
+    );
+    await page
+      .getByRole("button", {
+        name: locale === "fr" ? "Tous" : "All",
+        exact: true,
+      })
+      .click();
+  }
+});
+
+test("both CV languages download from desktop and mobile with accessible language selection", async ({
+  page,
+}) => {
+  mkdirSync("artifacts", { recursive: true });
+  for (const locale of ["fr", "en"]) {
+    if (locale === "en")
+      await page.getByRole("button", { name: "Passer en anglais" }).click();
+    await page.locator(".header-cv").click();
+    const dialog = page.getByRole("dialog");
+    await dialog.screenshot({ path: `artifacts/cv-selector-${locale}.png` });
+    for (const [language, name, filename] of [
+      [
+        "fr",
+        locale === "fr" ? "CV en français" : "CV in French",
+        "Mehdi-Chmiti-CV.pdf",
+      ],
+      [
+        "en",
+        locale === "fr" ? "CV en anglais" : "CV in English",
+        "Mehdi-Chmiti-CV-EN.pdf",
+      ],
+    ]) {
+      const link = dialog.getByRole("link", { name, exact: true });
+      await expect(link).toHaveAttribute("hreflang", language);
+      const pending = page.waitForEvent("download");
+      await link.click();
+      const download = await pending;
+      expect(download.suggestedFilename()).toBe(filename);
+      const path = await download.path();
+      expect(readFileSync(path!).subarray(0, 5).toString()).toBe("%PDF-");
+    }
+    expect(
+      (
+        await new AxeBuilder({ page })
+          .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+          .analyze()
+      ).violations,
+    ).toEqual([]);
+    await page.keyboard.press("Escape");
+  }
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.getByRole("button", { name: "Open menu", exact: true }).click();
+  await page
+    .locator(".mobile-nav")
+    .getByRole("button", { name: /My CV/ })
+    .click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.screenshot({ path: "artifacts/cv-selector-mobile.png" });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  const pending = page.waitForEvent("download");
+  await page.getByRole("link", { name: "CV in English", exact: true }).click();
+  expect((await pending).suggestedFilename()).toBe("Mehdi-Chmiti-CV-EN.pdf");
 });
 
 test("English translation and light theme persist across reloads", async ({
